@@ -1,3 +1,7 @@
+import { Head, Link, usePage } from '@inertiajs/react';
+import { Shell, type Viewer } from '../components/Journal';
+import { PageHeading } from '../components/Interface';
+
 interface Props {
     error: {
         status: number;
@@ -6,16 +10,23 @@ interface Props {
 }
 
 export default function Error({ error }: Props) {
+    const viewer = usePage<{ viewer?: Viewer }>().props.viewer;
+    const titles: Record<number, string> = {
+        403: 'Access restricted',
+        404: 'Page not found',
+        419: 'Your session expired',
+        500: 'Something went wrong',
+    };
+    const title = titles[error.status] ?? `Error ${error.status}`;
     return (
-        <>
-            <div className="flex min-h-screen items-center justify-center bg-white px-6 text-[#1b1b18]">
-                <main className="flex items-center gap-4 text-[#706f6c]">
-                    <span className="border-r border-[#1b1b18]/10 pr-4 text-lg font-medium text-[#1b1b18]">
-                        {error.status}
-                    </span>
-                    <p className="text-sm">{error.message}</p>
-                </main>
-            </div>
-        </>
+        <Shell variant="error">
+            <Head title={title} />
+            <section className="account-card">
+                <PageHeading title={title} description={error.message} />
+                <Link className="primary" href={viewer ? '/dashboard' : '/login'}>
+                    {viewer ? 'Back to workspace' : 'Go to sign in'}
+                </Link>
+            </section>
+        </Shell>
     );
 }

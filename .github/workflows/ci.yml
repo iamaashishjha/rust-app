@@ -52,6 +52,14 @@ jobs:
             - name: Lint
               run: cargo clippy --all-targets -- -D warnings
 
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 24
+                  cache: npm
+
+            - name: Build assets for Inertia feature tests
+              run: npm ci && npm run build
+
             - name: Test
               run: cargo test
 
